@@ -3,6 +3,7 @@ import { headingOpen, tocOpen, tocClose, tocBody, tocRule, collectHeaders } from
 import { wikilinks } from './wikilinks.js';
 import { youtube } from './youtube.js';
 import { video } from './video.js';
+import { selfHostedMedia } from './self-hosted-media.js';
 import { uttoriInline } from './uttori-inline.js';
 import { lineBreaker } from './line-breaker.js';
 import { exampleBlock } from './examples.js';
@@ -20,6 +21,10 @@ import { mermaid } from './mermaid.js';
  */
 function Plugin(md: import('markdown-it').MarkdownIt): import('markdown-it').MarkdownIt {
   mermaid(md);
+  // Hosts that enable raw HTML already use MarkdownIt's native HTML parser.
+  if (!md.options.html && md.options.uttori?.selfHostedMediaOrigin) {
+    md.inline.ruler.before('html_inline', 'self_hosted_media', selfHostedMedia);
+  }
   // Registered examples become trusted static components before paragraphs are parsed.
   md.block.ruler.before('paragraph', 'example', exampleBlock);
   /** Adds deep links to the opening of the heading tags with IDs. */

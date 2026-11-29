@@ -5,7 +5,6 @@ All notable changes to this project will be documented in this file. This projec
 ## PLANNED / TODO / WIP
 
 - Discord notifications.
-- The development dependency audit still reports nine findings under `c8` and `release-it` (five high and four moderate) as of 9.4.1.
 
 ### Current capture and skill limits
 
@@ -14,6 +13,11 @@ All notable changes to this project will be documented in this file. This projec
 - Structural lint checks page targets. Heading fragments, raw HTML links, custom routes, and the factual support for claims require review.
 
 ## [Unreleased](https://github.com/uttori/uttori-wiki/compare/9.4.2...HEAD)
+
+## [9.4.2](https://github.com/uttori/uttori-wiki/compare/9.4.2...9.4.3) - 2026-11-29
+
+- Enable self-hosted iframe and audio tags in Markdown with `markdownIt.uttori.selfHostedMediaOrigin`. Uploaded documents now retain the host's framing policy alongside the upload sandbox.
+- MulterUpload no longer overrides headers and instead extends them.
 
 ## [9.4.2](https://github.com/uttori/uttori-wiki/compare/9.4.1...9.4.2) - 2026-11-18
 

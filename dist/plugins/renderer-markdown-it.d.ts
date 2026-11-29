@@ -41,6 +41,7 @@ declare class MarkdownItRenderer {
             quotes?: string | string[];
             uttori: {
                 baseUrl: string;
+                selfHostedMediaOrigin?: string;
                 allowedExternalDomains: string[];
                 disableValidation: boolean;
                 openNewWindow: boolean;

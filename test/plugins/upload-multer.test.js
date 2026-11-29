@@ -150,6 +150,10 @@ test('MulterUpload.upload(context): serves the uploaded file at its public path 
     },
   };
   const server = serverSetup();
+  server.use((_req, res, next) => {
+    res.setHeader('Content-Security-Policy', 'frame-ancestors \'self\'');
+    next();
+  });
   MulterUpload.bindRoutes(server, context);
   const response = await request(server).post(route).attach('file', 'test/_helpers/am-i-human.png', 'PCB Front.png');
   t.is(response.status, 200);
@@ -158,14 +162,14 @@ test('MulterUpload.upload(context): serves the uploaded file at its public path 
   t.is(image.status, 200);
   t.is(image.type, 'image/png');
   t.is(image.headers['x-content-type-options'], 'nosniff');
-  t.is(image.headers['content-security-policy'], undefined);
+  t.is(image.headers['content-security-policy'], 'frame-ancestors \'self\'');
 
   const document = await request(server).post(route).attach('file', Buffer.from('<p>Uploaded document</p>'), 'document.html');
   t.is(document.status, 200);
   const html = await request(server).get(document.text);
   t.is(html.status, 200);
   t.is(html.type, 'text/html');
-  t.is(html.headers['content-security-policy'], 'sandbox');
+  t.is(html.headers['content-security-policy'], 'frame-ancestors \'self\', sandbox');
 });
 
 test('MulterUpload.upload(context): ignores nested paths and preserves extensionless filenames', async (t) => {

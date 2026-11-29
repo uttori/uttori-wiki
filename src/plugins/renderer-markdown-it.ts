@@ -156,6 +156,10 @@ class MarkdownItRenderer {
     if (!Array.isArray(config[MarkdownItRenderer.configKey].markdownIt?.uttori?.allowedExternalDomains)) {
       throw new TypeError('MarkdownItRenderer Config Error: \'markdownIt.uttori.allowedExternalDomains\' is missing or not an array.');
     }
+    const origin = config[MarkdownItRenderer.configKey].markdownIt.uttori?.selfHostedMediaOrigin;
+    if (origin !== undefined && !['http:', 'https:'].includes(URL.parse(origin)?.protocol ?? '')) {
+      throw new TypeError('MarkdownItRenderer Config Error: selfHostedMediaOrigin must be an absolute HTTP(S) URL.');
+    }
     debug('Validated config.');
   }
 

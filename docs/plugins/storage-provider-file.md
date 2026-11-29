@@ -9,6 +9,9 @@
 ## Functions
 
 <dl>
+<dt><a href="#writeRevisionFile">writeRevisionFile(file, content, revision)</a></dt>
+<dd><p>Replace one file atomically, using a sibling temp file so the rename stays on the same filesystem.</p>
+</dd>
 <dt><a href="#isSidecarMetadata">isSidecarMetadata(value, slug)</a> ⇒</dt>
 <dd><p>Accept sidecar JSON only when the filename slug and required fields are intact.</p>
 </dd>
@@ -31,10 +34,14 @@ Storage for Uttori documents using JSON files stored on the local file system.
         * [.add](#StorageProviderJsonFile+add)
         * [.updateValid](#StorageProviderJsonFile+updateValid) ℗
         * [.update](#StorageProviderJsonFile+update)
+        * [.writeRevision](#StorageProviderJsonFile+writeRevision) ⇒
+        * [.retireRevision](#StorageProviderJsonFile+retireRevision) ⇒
         * [.delete](#StorageProviderJsonFile+delete)
         * [.getHistory](#StorageProviderJsonFile+getHistory) ⇒
         * [.getRevision](#StorageProviderJsonFile+getRevision) ⇒
         * [.updateHistory](#StorageProviderJsonFile+updateHistory)
+        * [.readSidecars()](#StorageProviderJsonFile+readSidecars)
+        * [.readRevisionDocument(file, slug)](#StorageProviderJsonFile+readRevisionDocument) ⇒
     * _static_
         * [.ensureDirectory(directory)](#StorageProviderJsonFile.ensureDirectory)
 
@@ -63,7 +70,8 @@ strict so a partial checkout cannot silently produce an incomplete site.
 
 | Param | Description |
 | --- | --- |
-| name | Metadata filename, relative to contentDirectory. |
+| name | Metadata filename, relative to the selected generation. |
+| directory | Directory containing both sidecar partners. |
 
 <a name="StorageProviderJsonFile+all"></a>
 
@@ -138,6 +146,31 @@ Updates a document and figures out how to save to the file system.
 | params.document | The document to be updated in the collection. |
 | params.originalSlug | The original slug identifying the document, or the slug if it has not changed. |
 
+<a name="StorageProviderJsonFile+writeRevision"></a>
+
+### storageProviderJsonFile.writeRevision ⇒
+Save a fixed revision while the caller holds the wiki write slot. Repeating the same
+revision can repair a missing history file after an interrupted save.
+
+**Kind**: instance property of [<code>StorageProviderJsonFile</code>](#StorageProviderJsonFile)\
+**Returns**: The acknowledged revision ID, or throws if the write is incomplete.\
+
+| Param | Description |
+| --- | --- |
+| params | The filtered document, its base version, and its caller-assigned revision ID. |
+
+<a name="StorageProviderJsonFile+retireRevision"></a>
+
+### storageProviderJsonFile.retireRevision ⇒
+Archive the exact reviewed source before removing it from live storage. The caller holds the wiki write slot.
+
+**Kind**: instance property of [<code>StorageProviderJsonFile</code>](#StorageProviderJsonFile)\
+**Returns**: The revision ID, including when retrying an already retired source.\
+
+| Param | Description |
+| --- | --- |
+| params | Source slug, reviewed version and stable history revision ID. |
+
 <a name="StorageProviderJsonFile+delete"></a>
 
 ### storageProviderJsonFile.delete
@@ -188,6 +221,25 @@ Updates History for a given slug, renaming the store file and history directory 
 | content | The revision of the document to be saved. |
 | [originalSlug] | The original slug identifying the document, or the slug if it has not changed. |
 
+<a name="StorageProviderJsonFile+readSidecars"></a>
+
+### storageProviderJsonFile.readSidecars()
+Retry a read spanning promotion so one response never combines two complete generations.
+
+**Kind**: instance method of [<code>StorageProviderJsonFile</code>](#StorageProviderJsonFile)\
+<a name="StorageProviderJsonFile+readRevisionDocument"></a>
+
+### storageProviderJsonFile.readRevisionDocument(file, slug) ⇒
+Read a checked write's current file without confusing corrupt content with a missing page.
+
+**Kind**: instance method of [<code>StorageProviderJsonFile</code>](#StorageProviderJsonFile)\
+**Returns**: The record, or undefined only when the file is missing.\
+
+| Param | Description |
+| --- | --- |
+| file | Absolute path inside storage or history. |
+| slug | The identity expected in the record. |
+
 <a name="StorageProviderJsonFile.ensureDirectory"></a>
 
 ### StorageProviderJsonFile.ensureDirectory(directory)
@@ -198,6 +250,19 @@ Ensure a directory exists, and if not create it.
 | Param | Description |
 | --- | --- |
 | directory | The directory to ensure exists. |
+
+<a name="writeRevisionFile"></a>
+
+## writeRevisionFile(file, content, revision)
+Replace one file atomically, using a sibling temp file so the rename stays on the same filesystem.
+
+**Kind**: global function\
+
+| Param | Description |
+| --- | --- |
+| file | Destination file. |
+| content | Serialized document bytes. |
+| revision | Unique suffix for this write's temporary file. |
 
 <a name="isSidecarMetadata"></a>
 
@@ -250,10 +315,13 @@ declare class StorageProviderJsonFile {
     /**
      * Read and validate one metadata/Markdown pair. Sidecar mode is intentionally
      * strict so a partial checkout cannot silently produce an incomplete site.
-     * @param name Metadata filename, relative to contentDirectory.
+     * @param name Metadata filename, relative to the selected generation.
+     * @param directory Directory containing both sidecar partners.
      * @returns The complete document.
      */
-    loadSidecar: (name: string) => Promise<import('../../wiki.js').UttoriWikiDocument>;
+    loadSidecar: (name: string, directory?: string) => Promise<import('../../wiki.js').UttoriWikiDocument>;
+    /** Retry a read spanning promotion so one response never combines two complete generations. */
+    private readSidecars;
     /**
      * Returns all documents.
      * @returns All documents.
@@ -301,6 +369,34 @@ declare class StorageProviderJsonFile {
         document: import('../../wiki.js').UttoriWikiDocument;
         originalSlug: string;
     }) => Promise<void>;
+    /**
+     * Save a fixed revision while the caller holds the wiki write slot. Repeating the same
+     * revision can repair a missing history file after an interrupted save.
+     * @param params The filtered document, its base version, and its caller-assigned revision ID.
+     * @returns The acknowledged revision ID, or throws if the write is incomplete.
+     */
+    writeRevision: ({ document, revision, expectedVersion }: {
+        document: import('../../wiki.js').UttoriWikiDocument;
+        revision: string;
+        expectedVersion: string | null;
+    }) => Promise<string>;
+    /**
+     * Read a checked write's current file without confusing corrupt content with a missing page.
+     * @param file Absolute path inside storage or history.
+     * @param slug The identity expected in the record.
+     * @returns The record, or undefined only when the file is missing.
+     */
+    private readRevisionDocument;
+    /**
+     * Archive the exact reviewed source before removing it from live storage. The caller holds the wiki write slot.
+     * @param params Source slug, reviewed version and stable history revision ID.
+     * @returns The revision ID, including when retrying an already retired source.
+     */
+    retireRevision: ({ slug, expectedVersion, revision }: {
+        slug: string;
+        expectedVersion: string;
+        revision: string;
+    }) => Promise<string>;
     /**
      * Removes a document from the file system.
      * @async

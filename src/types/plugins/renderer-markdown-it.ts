@@ -12,6 +12,8 @@ export interface MarkdownItExample {
 export interface MarkdownItRendererOptionsUttori {
   /** Prefix for relative URLs, useful when the Express app is not at URI root. */
   baseUrl: string;
+  /** Opt in to iframe and audio tags from this HTTP(S) origin. Relative sources resolve against the article URL in the browser. */
+  selfHostedMediaOrigin?: string;
   /**
    * Allowed External Domains, if a domain is not in this list, it is set to 'nofollow'. Values should be strings of the hostname portion of the URL object (like example.org).
    */

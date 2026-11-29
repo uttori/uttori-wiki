@@ -15,6 +15,8 @@ Imports documents from a variety of sources, including markdown, PDF, and image 
     * [.apiRequestHandler(context)](#ImportDocument.apiRequestHandler) ⇒
     * [.interfaceRequestHandler(context)](#ImportDocument.interfaceRequestHandler) ⇒
     * [.downloadFile(options)](#ImportDocument.downloadFile)
+    * [.convertHtml(input, output)](#ImportDocument.convertHtml)
+    * [.captureMarkdown(original, output, pdf)](#ImportDocument.captureMarkdown) ⇒
     * [.processPage(config, slug, page)](#ImportDocument.processPage) ⇒
 
 <a name="ImportDocument.configKey"></a>
@@ -170,6 +172,32 @@ Downloads a file from a URL and saves it to the uploads directory.
 | options.fileName | The name of the file to save the file to. |
 | options.type | The type of the file to download. |
 
+<a name="ImportDocument.convertHtml"></a>
+
+### ImportDocument.convertHtml(input, output)
+Convert one local HTML file using the same Markdown format as scraped imports.
+
+**Kind**: static method of [<code>ImportDocument</code>](#ImportDocument)\
+
+| Param | Description |
+| --- | --- |
+| input | Absolute path to the saved HTML. |
+| output | Destination Markdown path. |
+
+<a name="ImportDocument.captureMarkdown"></a>
+
+### ImportDocument.captureMarkdown(original, output, pdf) ⇒
+Build a Markdown draft from an already captured original without publishing attachments.
+
+**Kind**: static method of [<code>ImportDocument</code>](#ImportDocument)\
+**Returns**: Imported Markdown for maintainer review.\
+
+| Param | Description |
+| --- | --- |
+| original | Private path to the saved PDF or HTML. |
+| output | Private Markdown output path for the HTML converter. |
+| pdf | Original PDF bytes when the capture is a PDF. |
+
 <a name="ImportDocument.processPage"></a>
 
 ### ImportDocument.processPage(config, slug, page) ⇒
@@ -301,6 +329,20 @@ declare class ImportDocument {
         fileName: string;
         type: string;
     }): Promise<void>;
+    /**
+     * Convert one local HTML file using the same Markdown format as scraped imports.
+     * @param input Absolute path to the saved HTML.
+     * @param output Destination Markdown path.
+     */
+    static convertHtml(input: string, output: string): Promise<void>;
+    /**
+     * Build a Markdown draft from an already captured original without publishing attachments.
+     * @param original Private path to the saved PDF or HTML.
+     * @param output Private Markdown output path for the HTML converter.
+     * @param pdf Original PDF bytes when the capture is a PDF.
+     * @returns Imported Markdown for maintainer review.
+     */
+    static captureMarkdown(original: string, output: string, pdf?: Buffer): Promise<string>;
     /**
      * Processes a page and returns the content and attachment.
      * @param config The configuration object.

@@ -164,7 +164,8 @@ class MulterUpload {
         response.setHeader('X-Content-Type-Options', 'nosniff');
         // Restored extensions can make uploaded documents executable in the wiki's origin.
         if (/\.(?:html?|shtml|xhtml?|svgz?|xml|xsl|xslt)$/i.test(filePath)) {
-          response.setHeader('Content-Security-Policy', 'sandbox');
+          // Enforce the upload sandbox alongside any policy already set by the host.
+          response.appendHeader('Content-Security-Policy', 'sandbox');
         }
       },
     }));

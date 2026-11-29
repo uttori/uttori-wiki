@@ -22,9 +22,21 @@ The bundled markdown extensions (always on when this renderer is used):
 | **wikilinks** | `[[Page Title]]` and `[[target\|Display Text]]` become internal links. | Just write them; slug rules via `markdownIt.uttori.wikilinks.slugify`. |
 | **youtube** | `<youtube v="ID" width="560" height="315">` becomes a privacy-friendly embed. | Write the tag inline. |
 | **video** | `<video src="...">` becomes a safe embed; external sources must be allow-listed. | Write the tag; allow hosts via `allowedExternalDomains`. |
+| **self-hosted media** | Standard iframe and audio elements in article text and editor previews. | Set `markdownIt.uttori.selfHostedMediaOrigin` to the public HTTP(S) origin. |
 | **uttori-inline** | Link/image post-processing: lazy loading, external `rel`/`target`, `baseUrl` prefixing, `color:#hex` pseudo-links. | Driven by the `uttori` options below. |
 | **mermaid** | Escaped diagram source ready for Mermaid on the host page. | Use a fenced `mermaid` block; disable with `markdownIt.uttori.mermaid: false`. |
 | **line-breaker** | Converts literal `<br>` in inline content to hard breaks. | Automatic. |
+
+### Self-hosted iframe and audio tags
+
+Set `markdownIt.uttori.selfHostedMediaOrigin` to your wiki's public origin, such as `https://wiki.example`. Authors can then put these elements directly in Markdown with raw HTML disabled.
+
+```html
+<iframe src="/models/viewer/" title="Interactive model"></iframe>
+<audio src="/recordings/theme.ogg" aria-label="Theme music" controls></audio>
+```
+
+Relative paths and absolute HTTP(S) URLs on the configured origin are supported. Use a closing tag or the self-closing shorthand. Both tags accept `src`, `class`, `title` and `aria-label`. Frames also accept `width`, `height`, `loading`, `sandbox` and `allowfullscreen`. Audio accepts `controls`, `preload`, `loop` and `muted`. Frames default to lazy loading, and audio has native controls and defaults to `preload="none"`. Use a stylesheet class for sizing. Unsupported tags or attributes, foreign origins, and code examples retain their normal Markdown rendering.
 
 ## What it doesn't do
 
