@@ -140,7 +140,7 @@ function checkedSlug(value: unknown): string {
  */
 function checkedChanges(input: unknown, allowedMetadata: string[]): Change[] {
   if (!Array.isArray(input) || !input.length || input.length > maxPages || Buffer.byteLength(JSON.stringify(input)) > maxDraftBytes) {
-    throw new Error(`Provide 1–${maxPages} changes within ${maxDraftBytes} bytes.`);
+    throw new Error(`Provide 1-${maxPages} changes within ${maxDraftBytes} bytes.`);
   }
   const seen = new Set<string>();
   return (input as unknown[]).map(item => {

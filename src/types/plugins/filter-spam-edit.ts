@@ -22,7 +22,7 @@ export interface FilterSpamEditWeights {
 export interface FilterSpamEditConfig {
   /** Events to bind to. */
   events?: Record<string, string[]>;
-  /** Score (0–100 scale) at or above which the edit is blocked. */
+  /** Score (0-100 scale) at or above which the edit is blocked. */
   blockThreshold?: number;
   /**
    * Slugs known to be frequently targeted by spammers. Edits to these pages have their score multiplied by `targetedSlugMultiplier`.
@@ -45,7 +45,7 @@ export interface FilterSpamEditConfig {
 }
 
 export interface SpamSignals {
-  /** Contribution (0–weight) from Jaccard content distance. */
+  /** Contribution (0-weight) from Jaccard content distance. */
   contentSimilarityScore: number;
   /** Contribution from new external URLs. */
   externalLinksAddedScore: number;

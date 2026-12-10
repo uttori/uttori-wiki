@@ -1,7 +1,15 @@
+import slugify from 'slugify';
 import { getPluginMethod } from './utilities/plugin-method.js';
 import { createDebug } from '../debug.js';
 import { routeParamToString } from '../wiki.js';
 const debug = createDebug('Uttori.Plugin.TagRoutes');
+/**
+ * Use the same URL-safe spelling for stored tags and legacy tag URLs. An empty result has no slug.
+ * @ignore
+ */
+function tagSlug(label) {
+    return slugify(label, { lower: true, strict: true });
+}
 /**
  * Tag routes plugin for Uttori Wiki.
  * Provides tag index and individual tag pages functionality.
@@ -29,6 +37,7 @@ class TagRoutesPlugin {
         return {
             title: 'Tags',
             limit: 1024,
+            slugifyTags: false,
             tagIndexRoute: 'tags',
             tagRoute: 'tags',
             apiRoute: 'tag-api',
@@ -149,19 +158,33 @@ class TagRoutesPlugin {
      */
     static bindRoutes(server, context) {
         debug('bindRoutes');
-        const { tagRoute, tagIndexRoute, apiRoute, middleware, tagIndexRequestHandler, tagRequestHandler, apiRequestHandler } = TagRoutesPlugin.extendConfig(context.config[TagRoutesPlugin.configKey]);
+        const { tagRoute, tagIndexRoute, apiRoute, slugifyTags, middleware, tagIndexRequestHandler, tagRequestHandler, apiRequestHandler } = TagRoutesPlugin.extendConfig(context.config[TagRoutesPlugin.configKey]);
         debug('bindRoutes:', { tagRoute, tagIndexRoute, apiRoute });
+        const tagMiddleware = [...middleware.tag];
+        if (slugifyTags) {
+            // Run after configured middleware so its access checks also cover legacy URLs.
+            tagMiddleware.push((request, response, next) => {
+                const label = routeParamToString(request.params.tag);
+                const slug = tagSlug(label);
+                // Empty labels have no redirect target, and canonical URLs must reach the tag handler.
+                if (slug && slug !== label) {
+                    response.redirect(301, `${request.baseUrl}/${tagRoute}/${slug}`);
+                    return;
+                }
+                next();
+            });
+        }
         server.get(`/${tagIndexRoute}`, ...middleware.tagIndex, tagIndexRequestHandler(context));
-        server.get(`/${tagRoute}/:tag`, ...middleware.tag, tagRequestHandler(context));
+        server.get(`/${tagRoute}/:tag`, ...tagMiddleware, tagRequestHandler(context));
         server.get(`/${apiRoute}`, ...middleware.api, apiRequestHandler(context));
     }
     /**
-     * Normalize document tags before the document is saved.
+     * Trim, deduplicate, and sort tags on save. With slugifyTags enabled, store URL slugs.
      * @param document The document being saved.
-     * @param _context A Uttori-like context.
+     * @param context Provides the tag plugin configuration.
      * @returns The document with normalized tags.
      */
-    static normalizeDocumentTags(document, _context) {
+    static normalizeDocumentTags(document, context) {
         let tags = [];
         if (Array.isArray(document.tags)) {
             tags = document.tags;
@@ -169,9 +192,11 @@ class TagRoutesPlugin {
         else if (typeof document.tags === 'string') {
             tags = document.tags.split(',');
         }
+        const normalizeTag = context?.config?.[TagRoutesPlugin.configKey]?.slugifyTags ? tagSlug : (tag) => tag.trim();
+        // Normalize first so different spellings of the same slug collapse to one stored tag.
         return {
             ...document,
-            tags: [...new Set(tags.map((tag) => tag.trim()))].filter(Boolean).sort((a, b) => a.localeCompare(b)),
+            tags: [...new Set(tags.map(normalizeTag))].filter(Boolean).sort((a, b) => a.localeCompare(b)),
         };
     }
     /**

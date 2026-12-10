@@ -46,7 +46,7 @@ class OllamaEmbedder {
     // Deterministic failures are bounded by `numAttempts`.
     // Transient failures where Ollama's `llama-server` subprocess crashes / restarts,
     // like "fetch failed", "EOF", "process no longer running",
-    // get a separate, larger budget because reloading a model can take 10–30s,
+    // get a separate, larger budget because reloading a model can take 10-30s,
     // and burning the small deterministic allowance on a restart leaves the chunk permanently empty.
     let attempts = 0;
     let transientRetries = 0;

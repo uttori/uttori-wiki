@@ -92,7 +92,7 @@ function checkedSlug(value) {
  */
 function checkedChanges(input, allowedMetadata) {
     if (!Array.isArray(input) || !input.length || input.length > maxPages || Buffer.byteLength(JSON.stringify(input)) > maxDraftBytes) {
-        throw new Error(`Provide 1–${maxPages} changes within ${maxDraftBytes} bytes.`);
+        throw new Error(`Provide 1-${maxPages} changes within ${maxDraftBytes} bytes.`);
     }
     const seen = new Set();
     return input.map(item => {

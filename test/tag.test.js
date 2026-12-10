@@ -1,4 +1,5 @@
 import test from 'ava';
+import express from 'express';
 import sinon from 'sinon';
 import request from 'supertest';
 
@@ -77,6 +78,36 @@ test('tag(request, response, next): falls through to 404 when tag is missing', a
   t.is(response.text.slice(0, 15), '<!DOCTYPE html>');
   const title = response.text.match(/<title>(.*?)<\/title>/i);
   t.is(title[1], '404 Not Found');
+});
+
+test('tag routes: redirect old labels to saved slugs under a custom mounted route', async (t) => {
+  const server = serverSetup();
+  const uttori = new UttoriWiki({
+    ...config,
+    [TagRoutesPlugin.configKey]: {
+      ...config[TagRoutesPlugin.configKey],
+      tagRoute: 'topics',
+      slugifyTags: true,
+      middleware: {
+        tag: [(req, res, next) => {
+          res.set('X-Tag-Middleware', 'ran');
+          next();
+        }],
+      },
+    },
+  }, server);
+  await seed(uttori);
+
+  const client = request(express().use('/wiki', server));
+  const legacy = await client.get('/wiki/topics/Demo%20Tag');
+  t.is(legacy.status, 301);
+  t.is(legacy.headers.location, '/wiki/topics/demo-tag');
+  t.is(legacy.headers['x-tag-middleware'], 'ran');
+
+  const canonical = await client.get(legacy.headers.location);
+  t.is(canonical.status, 200);
+  t.regex(canonical.text, /demo-tag Tagged Documents/);
+  t.is((await client.get('/wiki/topics/_')).status, 404);
 });
 
 test('tag(request, response, next): can have middleware set and used', async (t) => {

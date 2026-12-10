@@ -10,7 +10,7 @@ const debug = createDebug('Uttori.FisherYatesShuffle');
  * @example <caption>fyShuffle(array)</caption>
  * const shuffled_array = fyShuffle(sorted_array.slice(0));
  * @see {@link https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle|Fisher-Yates Shuffle (aka Knuth Shuffle)}
- * @see {@link https://bost.ocks.org/mike/shuffle/|Fisher–Yates Shuffle}
+ * @see {@link https://bost.ocks.org/mike/shuffle/|Fisher-Yates Shuffle}
  */
 const fyShuffle = <T>(array: T[]): T[] => {
   if (!Array.isArray(array)) {

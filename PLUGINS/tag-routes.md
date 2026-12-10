@@ -50,6 +50,7 @@ This registers `GET /tags` (index) and `GET /tags/:tag` (detail).
 |--------|---------|--------------|
 | `title` | `'Tags'` | Page title for the tag index. |
 | `limit` | `1024` | Max documents returned per tag. |
+| `slugifyTags` | `false` | Save tags as lowercase URL slugs and issue 301 redirects for legacy tag URLs. |
 | `tagIndexRoute` | `'tags'` | URL path for the index page. |
 | `tagRoute` | `'tags'` | URL prefix for individual tag pages. |
 | `apiRoute` | `'tag-api'` | URL path for the API route. |
@@ -59,5 +60,6 @@ This registers `GET /tags` (index) and `GET /tags/:tag` (detail).
 
 ## Good to know
 
+- Before enabling `slugifyTags` on an existing wiki, convert stored tags and `config.ignoreTags` to their slug spelling. Register this plugin before any `document-save` hooks that need normalized tags.
 - The view models pass through `view-model-tag-index` and `view-model-tag` filters, so you can enrich them with another plugin or inline hook.
 - Want hierarchy (e.g. `Hardware/Controllers`) instead of a flat list? Use [Category Routes](category-routes.md).

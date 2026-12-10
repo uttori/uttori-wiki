@@ -14,7 +14,11 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased](https://github.com/uttori/uttori-wiki/compare/9.4.2...HEAD)
 
-## [9.4.2](https://github.com/uttori/uttori-wiki/compare/9.4.2...9.4.3) - 2026-11-29
+## [9.4.4](https://github.com/uttori/uttori-wiki/compare/9.4.3...9.4.4) - 2026-12-09
+
+- Add the opt-in `slugifyTags` setting to `TagRoutesPlugin`. It saves tags as lowercase URL slugs and redirects legacy tag URLs to their canonical paths with HTTP 301.
+
+## [9.4.3](https://github.com/uttori/uttori-wiki/compare/9.4.2...9.4.3) - 2026-11-29
 
 - Enable self-hosted iframe and audio tags in Markdown with `markdownIt.uttori.selfHostedMediaOrigin`. Uploaded documents now retain the host's framing policy alongside the upload sandbox.
 - MulterUpload no longer overrides headers and instead extends them.

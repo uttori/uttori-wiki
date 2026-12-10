@@ -14,7 +14,7 @@ Provides tag index and individual tag pages functionality.
     * [.validateConfig(config, _context)](#TagRoutesPlugin.validateConfig)
     * [.register(context)](#TagRoutesPlugin.register)
     * [.bindRoutes(server, context)](#TagRoutesPlugin.bindRoutes)
-    * [.normalizeDocumentTags(document, _context)](#TagRoutesPlugin.normalizeDocumentTags) ⇒
+    * [.normalizeDocumentTags(document, context)](#TagRoutesPlugin.normalizeDocumentTags) ⇒
     * [.getTaggedDocuments(context, tag)](#TagRoutesPlugin.getTaggedDocuments) ⇒
     * [.tagIndexRequestHandler(context)](#TagRoutesPlugin.tagIndexRequestHandler) ⇒
     * [.tagRequestHandler(context)](#TagRoutesPlugin.tagRequestHandler) ⇒
@@ -126,8 +126,8 @@ TagRoutesPlugin.bindRoutes(plugin);
 ```
 <a name="TagRoutesPlugin.normalizeDocumentTags"></a>
 
-### TagRoutesPlugin.normalizeDocumentTags(document, _context) ⇒
-Normalize document tags before the document is saved.
+### TagRoutesPlugin.normalizeDocumentTags(document, context) ⇒
+Trim, deduplicate, and sort tags on save. With slugifyTags enabled, store URL slugs.
 
 **Kind**: static method of [<code>TagRoutesPlugin</code>](#TagRoutesPlugin)\
 **Returns**: The document with normalized tags.\
@@ -135,7 +135,7 @@ Normalize document tags before the document is saved.
 | Param | Description |
 | --- | --- |
 | document | The document being saved. |
-| _context | A Uttori-like context. |
+| context | Provides the tag plugin configuration. |
 
 <a name="TagRoutesPlugin.getTaggedDocuments"></a>
 
@@ -220,7 +220,7 @@ declare class TagRoutesPlugin {
      * @example <caption>TagRoutesPlugin.defaultConfig()</caption>
      * const config = { ...TagRoutesPlugin.defaultConfig(), ...context.config[TagRoutesPlugin.configKey] };
      */
-    static defaultConfig(): import('../custom.js').DefaultPluginConfig<TagRoutesPluginConfig, 'title' | 'limit' | 'tagIndexRoute' | 'tagRoute' | 'apiRoute' | 'middleware' | 'events' | 'tagIndexRequestHandler' | 'tagRequestHandler' | 'apiRequestHandler'>;
+    static defaultConfig(): import('../custom.js').DefaultPluginConfig<TagRoutesPluginConfig, 'title' | 'limit' | 'slugifyTags' | 'tagIndexRoute' | 'tagRoute' | 'apiRoute' | 'middleware' | 'events' | 'tagIndexRequestHandler' | 'tagRequestHandler' | 'apiRequestHandler'>;
     /**
      * Create a config that is extended from the default config.
      * @param config The user provided configuration.
@@ -229,6 +229,7 @@ declare class TagRoutesPlugin {
     static extendConfig(config?: TagRoutesPluginConfig): {
         title: string;
         limit: number;
+        slugifyTags: boolean;
         tagIndexRoute: string;
         tagRoute: string;
         apiRoute: string;
@@ -283,12 +284,12 @@ declare class TagRoutesPlugin {
      */
     static bindRoutes(server: import('express').Application, context: TagRoutesContext): void;
     /**
-     * Normalize document tags before the document is saved.
+     * Trim, deduplicate, and sort tags on save. With slugifyTags enabled, store URL slugs.
      * @param document The document being saved.
-     * @param _context A Uttori-like context.
+     * @param context Provides the tag plugin configuration.
      * @returns The document with normalized tags.
      */
-    static normalizeDocumentTags(document: import('../wiki.js').UttoriWikiDocument, _context: TagRoutesContext): import('../wiki.js').UttoriWikiDocument;
+    static normalizeDocumentTags(document: import('../wiki.js').UttoriWikiDocument, context: TagRoutesContext): import('../wiki.js').UttoriWikiDocument;
     /**
      * Returns the documents with the provided tag, up to the provided limit.
      * This will exclude any documents that have slugs in the `config.ignoreSlugs` array.
@@ -334,6 +335,8 @@ export interface TagRoutesPluginConfig {
     title?: string;
     /** The maximum number of documents to return for a tag. */
     limit?: number;
+    /** Save lowercase URL slugs and redirect legacy tag labels to them. Defaults to false. */
+    slugifyTags?: boolean;
     /** Middleware for tag routes. */
     middleware?: Record<string, import('express').RequestHandler[]>;
     /** A replacement route for the tag index route. */

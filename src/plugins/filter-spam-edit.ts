@@ -421,8 +421,8 @@ class FilterSpamEdit {
    * @param params.newExternalLinks Number of net-new external URLs added.
    * @param params.oldUrls Number of URLs in the old content.
    * @param params.paragraphsRemoved Fraction of old paragraphs removed.
-   * @param params.suspiciousTermScore Suspicious term density (0–1).
-   * @param params.unicodeObfuscationScore Unicode obfuscation ratio (0–1).
+   * @param params.suspiciousTermScore Suspicious term density (0-1).
+   * @param params.unicodeObfuscationScore Unicode obfuscation ratio (0-1).
    * @param params.newWordCount Word count of the new content.
    * @param params.oldWordCount Word count of the old content. Pass 0 to skip (new page).
    * @param params.ipRateLimited Whether the submitting IP is rate-limited.
@@ -473,7 +473,7 @@ class FilterSpamEdit {
         reasons.push(`paragraphs_removed_${Math.round(paragraphsRemoved * 100)}_percent`);
       }
 
-      // Unexplained content growth (new content is > 5× old content with low similarity)
+      // Unexplained content growth (new content is > 5x old content with low similarity)
       if (w.contentGrowth > 0 && oldWordCount > 0 && newWordCount > oldWordCount * 5 && contentDistance > 0.5) {
         signals.contentGrowthScore = w.contentGrowth;
         reasons.push('large_unexplained_content_growth');
@@ -488,7 +488,7 @@ class FilterSpamEdit {
 
     // External links added (applies to new pages too)
     if (w.externalLinksAdded > 0 && newExternalLinks > 0) {
-      // Contribution scales with how many links were added, capped at 2× weight
+      // Contribution scales with how many links were added, capped at 2x weight
       const contribution = Math.min((newExternalLinks / Math.max(oldUrls + 1, 1)) * w.externalLinksAdded, w.externalLinksAdded * 2);
       signals.externalLinksAddedScore = contribution;
       reasons.push(`added_${newExternalLinks}_external_links`);

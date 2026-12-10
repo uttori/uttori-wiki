@@ -316,8 +316,8 @@ The targeted-slug multiplier is applied after summation when the edited slug app
 | params.newExternalLinks | Number of net-new external URLs added. |
 | params.oldUrls | Number of URLs in the old content. |
 | params.paragraphsRemoved | Fraction of old paragraphs removed. |
-| params.suspiciousTermScore | Suspicious term density (0–1). |
-| params.unicodeObfuscationScore | Unicode obfuscation ratio (0–1). |
+| params.suspiciousTermScore | Suspicious term density (0-1). |
+| params.unicodeObfuscationScore | Unicode obfuscation ratio (0-1). |
 | params.newWordCount | Word count of the new content. |
 | params.oldWordCount | Word count of the old content. Pass 0 to skip (new page). |
 | params.ipRateLimited | Whether the submitting IP is rate-limited. |
@@ -562,8 +562,8 @@ declare class FilterSpamEdit {
      * @param params.newExternalLinks Number of net-new external URLs added.
      * @param params.oldUrls Number of URLs in the old content.
      * @param params.paragraphsRemoved Fraction of old paragraphs removed.
-     * @param params.suspiciousTermScore Suspicious term density (0–1).
-     * @param params.unicodeObfuscationScore Unicode obfuscation ratio (0–1).
+     * @param params.suspiciousTermScore Suspicious term density (0-1).
+     * @param params.unicodeObfuscationScore Unicode obfuscation ratio (0-1).
      * @param params.newWordCount Word count of the new content.
      * @param params.oldWordCount Word count of the old content. Pass 0 to skip (new page).
      * @param params.ipRateLimited Whether the submitting IP is rate-limited.
@@ -632,7 +632,7 @@ export interface FilterSpamEditWeights {
 export interface FilterSpamEditConfig {
     /** Events to bind to. */
     events?: Record<string, string[]>;
-    /** Score (0–100 scale) at or above which the edit is blocked. */
+    /** Score (0-100 scale) at or above which the edit is blocked. */
     blockThreshold?: number;
     /**
      * Slugs known to be frequently targeted by spammers. Edits to these pages have their score multiplied by `targetedSlugMultiplier`.
@@ -654,7 +654,7 @@ export interface FilterSpamEditConfig {
     smallPageWordThreshold?: number;
 }
 export interface SpamSignals {
-    /** Contribution (0–weight) from Jaccard content distance. */
+    /** Contribution (0-weight) from Jaccard content distance. */
     contentSimilarityScore: number;
     /** Contribution from new external URLs. */
     externalLinksAddedScore: number;

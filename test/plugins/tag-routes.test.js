@@ -21,6 +21,7 @@ test('TagRoutesPlugin.defaultConfig(): returns a valid default configuration', (
 
   t.is(config.title, 'Tags');
   t.is(config.limit, 1024);
+  t.false(config.slugifyTags);
   t.is(config.tagIndexRoute, 'tags');
   t.is(config.tagRoute, 'tags');
   t.is(config.apiRoute, 'tag-api');
@@ -266,11 +267,21 @@ test('TagRoutesPlugin.normalizeDocumentTags(): normalizes string and array tags'
     content: 'Example',
     createDate: 1,
     updateDate: 1,
-    tags: [' beta ', 'alpha', 'beta'],
+    tags: [' Beta Tag ', 'alpha', 'Beta Tag'],
   }), /** @type {any} */ ({}));
 
   t.deepEqual(stringTags.tags, ['a', 'z']);
-  t.deepEqual(arrayTags.tags, ['alpha', 'beta']);
+  t.deepEqual(arrayTags.tags, ['alpha', 'Beta Tag']);
+});
+
+test('TagRoutesPlugin.normalizeDocumentTags(): slugifies tags before deduplication when enabled', (t) => {
+  const context = /** @type {any} */ ({ config: { [TagRoutesPlugin.configKey]: { slugifyTags: true } } });
+  const document = { slug: 'example', title: 'Example', content: 'Example', createDate: 1, updateDate: 1 };
+  const labels = [' Secret of Mana ', 'secret-of-mana', 'Café & Controllers!', '!!!', ''];
+  const expected = { ...document, tags: ['cafe-and-controllers', 'secret-of-mana'] };
+
+  t.deepEqual(TagRoutesPlugin.normalizeDocumentTags({ ...document, tags: labels }, context), expected);
+  t.deepEqual(TagRoutesPlugin.normalizeDocumentTags({ ...document, tags: labels.join(',') }, context), expected);
 });
 
 test('TagRoutesPlugin.bindRoutes(): binds routes correctly', (t) => {

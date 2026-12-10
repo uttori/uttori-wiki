@@ -744,7 +744,7 @@ This plugin provides tag index and individual tag pages.
 Add the plugin to your wiki configuration:
 
 ```javascript
-import TagRoutesPlugin from './plugins/tag-routes.js';
+import { TagRoutesPlugin } from '@uttori/wiki';
 
 const config = {
   plugins: [
@@ -764,20 +764,24 @@ The plugin accepts the following configuration options:
 ```javascript
 {
   'uttori-plugin-tag-routes': {
-    route: 'tags',                    // Route path for tag pages (default: 'tags')
-    title: 'Tags',                    // Default title for tag pages (default: 'Tags')
-    ignoreTags: [],                   // Tags to ignore when generating the tags page (default: [])
-    limit: 1024,                      // Max documents per tag (default: 1024)
-    titles: {},                       // Custom titles for specific tags (default: {})
-    tagIndexRoute: undefined,         // Custom tag index route handler (default: undefined)
-    tagRoute: undefined,              // Custom tag detail route handler (default: undefined)
-    routeMiddleware: {                // Middleware for tag routes
+    tagIndexRoute: 'tags',            // Tag index path
+    tagRoute: 'tags',                 // Tag detail path prefix
+    apiRoute: 'tag-api',              // API path
+    title: 'Tags',                    // Tag index title
+    limit: 1024,                     // Max documents per tag
+    slugifyTags: false,               // Store tags as URL slugs and redirect legacy tag URLs
+    middleware: {
       tagIndex: [],
-      tag: []
+      tag: [],
+      api: []
     }
   }
 }
 ```
+
+Set `slugifyTags: true` to convert tags such as `Secret of Mana` to `secret-of-mana` on document save. The plugin accepts comma-separated tags and tag arrays, removes empty results and duplicates, and sorts the slugs. With the default setting, saves trim, deduplicate, and sort tags while preserving their spelling.
+
+With `slugifyTags` enabled, a request to `/tags/Secret%20of%20Mana` receives a permanent (301) redirect to `/tags/secret-of-mana`. Convert existing stored tags and any `ignoreTags` entries to the same slugs before enabling this on a populated wiki. Register `TagRoutesPlugin` before any `document-save` hooks that need the normalized tags.
 
 ### Required Hooks
 
@@ -821,12 +825,12 @@ The plugin relies on the following methods from the wiki context:
 
 The plugin registers the following routes:
 
-1. **`GET /{route}`** (default: `GET /tags`)
+1. **`GET /{tagIndexRoute}`** (default: `GET /tags`)
    - **Handler**: `tagIndex`
    - **Purpose**: Displays the tag index page with all available tags
    - **Template**: `tags`
 
-2. **`GET /{route}/:tag`** (default: `GET /tags/:tag`)
+2. **`GET /{tagRoute}/:tag`** (default: `GET /tags/:tag`)
    - **Handler**: `tag`
    - **Purpose**: Displays all documents with a specific tag
    - **Template**: `tag`
@@ -848,15 +852,13 @@ import { UttoriWiki, TagRoutesPlugin } from '@uttori/wiki';
 
 const config = {
   plugins: [TagRoutesPlugin],
-  'uttori-plugin-tag-routes': {
-    route: 'categories',              // Use 'categories' instead of 'tags'
-    title: 'Categories',              // Custom title
-    ignoreTags: ['private', 'draft'], // Ignore these tags
-    limit: 50,                        // Limit to 50 documents per tag
-    titles: {                         // Custom titles for specific tags
-      'javascript': 'JavaScript',
-      'nodejs': 'Node.js'
-    }
+  ignoreTags: ['private', 'draft'],
+  [TagRoutesPlugin.configKey]: {
+    tagIndexRoute: 'categories',
+    tagRoute: 'categories',
+    title: 'Categories',
+    limit: 50,
+    slugifyTags: true,
   }
 };
 

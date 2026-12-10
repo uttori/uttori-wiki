@@ -42,7 +42,7 @@ const config = {
 
 | Option | Default | What it does |
 |--------|---------|--------------|
-| `blockThreshold` | `75` | Score at/above this blocks the save (0–100 scale). |
+| `blockThreshold` | `75` | Score at/above this blocks the save (0-100 scale). |
 | `targetedSlugs` | `[]` | Slugs that get the `targetedSlugMultiplier`. |
 | `targetedSlugMultiplier` | `1.5` | Score multiplier for targeted pages (≥ 1). |
 | `logPath` | `<plugin-dir>/logs` | Folder for daily `spam-block-YYYY-MM-DD.log` files. |

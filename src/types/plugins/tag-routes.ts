@@ -5,6 +5,8 @@ export interface TagRoutesPluginConfig {
   title?: string;
   /** The maximum number of documents to return for a tag. */
   limit?: number;
+  /** Save lowercase URL slugs and redirect legacy tag labels to them. Defaults to false. */
+  slugifyTags?: boolean;
   /** Middleware for tag routes. */
   middleware?: Record<string, import('express').RequestHandler[]>;
   /** A replacement route for the tag index route. */
