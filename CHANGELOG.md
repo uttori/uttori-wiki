@@ -14,6 +14,10 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased](https://github.com/uttori/uttori-wiki/compare/9.4.2...HEAD)
 
+## [9.4.4](https://github.com/uttori/uttori-wiki/compare/9.4.3...9.4.4) - 2026-12-12
+
+- Add the ability to add `<div class="class-name"></div>` wrappers for better style control in Markdown files.
+
 ## [9.4.4](https://github.com/uttori/uttori-wiki/compare/9.4.3...9.4.4) - 2026-12-09
 
 - Add the opt-in `slugifyTags` setting to `TagRoutesPlugin`. It saves tags as lowercase URL slugs and redirects legacy tag URLs to their canonical paths with HTTP 301.

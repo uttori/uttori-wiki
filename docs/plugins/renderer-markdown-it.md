@@ -311,6 +311,7 @@ declare class MarkdownItRenderer {
             uttori: {
                 baseUrl: string;
                 selfHostedMediaOrigin?: string;
+                allowedDivClasses?: string[];
                 allowedExternalDomains: string[];
                 disableValidation: boolean;
                 openNewWindow: boolean;
@@ -459,6 +460,8 @@ export interface MarkdownItRendererOptionsUttori {
     baseUrl: string;
     /** Opt in to iframe and audio tags from this HTTP(S) origin. Relative sources resolve against the article URL in the browser. */
     selfHostedMediaOrigin?: string;
+    /** Exact class names allowed on Markdown div blocks with raw HTML disabled. Omit or leave empty to escape divs. */
+    allowedDivClasses?: string[];
     /**
      * Allowed External Domains, if a domain is not in this list, it is set to 'nofollow'. Values should be strings of the hostname portion of the URL object (like example.org).
      */

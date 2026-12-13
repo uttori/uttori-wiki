@@ -4,6 +4,7 @@ import { wikilinks } from './wikilinks.js';
 import { youtube } from './youtube.js';
 import { video } from './video.js';
 import { selfHostedMedia } from './self-hosted-media.js';
+import { divBlocks } from './div-blocks.js';
 import { uttoriInline } from './uttori-inline.js';
 import { lineBreaker } from './line-breaker.js';
 import { exampleBlock } from './examples.js';
@@ -71,6 +72,13 @@ function Plugin(md: import('markdown-it').MarkdownIt): import('markdown-it').Mar
    * @see {@link https://markdown-it.github.io/markdown-it/#Ruler.after|Ruler.after}
    */
   md.core.ruler.after('block', 'line-breaker', lineBreaker);
+
+  // The last rule inserted immediately after block runs first. Pair author
+  // markup before media rules introduce their own div tokens.
+  const classes = md.options.uttori?.allowedDivClasses;
+  if (!md.options.html && Array.isArray(classes) && classes.length) {
+    divBlocks(md, classes);
+  }
 
   /**
    * Uttori specific rules for manipulating the markup.

@@ -42,6 +42,7 @@ declare class MarkdownItRenderer {
             uttori: {
                 baseUrl: string;
                 selfHostedMediaOrigin?: string;
+                allowedDivClasses?: string[];
                 allowedExternalDomains: string[];
                 disableValidation: boolean;
                 openNewWindow: boolean;

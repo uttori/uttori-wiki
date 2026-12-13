@@ -29,7 +29,7 @@
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/lunr": "^2.3.7",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/ws": "^8.18.2",
     "@uttori/data-tools": "^5.1.1",
     "@uttori/event-dispatcher": "^3.0.2"

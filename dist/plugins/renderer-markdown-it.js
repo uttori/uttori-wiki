@@ -143,6 +143,10 @@ class MarkdownItRenderer {
         if (origin !== undefined && !['http:', 'https:'].includes(URL.parse(origin)?.protocol ?? '')) {
             throw new TypeError('MarkdownItRenderer Config Error: selfHostedMediaOrigin must be an absolute HTTP(S) URL.');
         }
+        const classes = config[MarkdownItRenderer.configKey].markdownIt.uttori?.allowedDivClasses;
+        if (classes !== undefined && (!Array.isArray(classes) || classes.some(name => typeof name !== 'string' || !/^[\w-]+$/.test(name)))) {
+            throw new TypeError('MarkdownItRenderer Config Error: allowedDivClasses must be an array of individual class names (letters, digits, underscores or hyphens).');
+        }
         debug('Validated config.');
     }
     /**

@@ -13,7 +13,7 @@ import { MarkdownItRenderer } from '@uttori/wiki';
 
 The default renderer. It turns document Markdown into HTML using [markdown-it](https://github.com/markdown-it/markdown-it), bundled with Uttori's custom extensions. It hooks into the render pipeline, so document bodies, search-result snippets, and meta descriptions all get converted at serve time. It also tidies content first (drops broken `[]()` links, auto-slugifies `[Title]()` placeholders) and can lift a generated table of contents out into its own `viewModel.toc` field.
 
-The bundled markdown extensions (always on when this renderer is used):
+The renderer bundles the following Markdown extensions.
 
 | Extension | What it adds | How you use it |
 |-----------|--------------|----------------|
@@ -23,9 +23,24 @@ The bundled markdown extensions (always on when this renderer is used):
 | **youtube** | `<youtube v="ID" width="560" height="315">` becomes a privacy-friendly embed. | Write the tag inline. |
 | **video** | `<video src="...">` becomes a safe embed; external sources must be allow-listed. | Write the tag; allow hosts via `allowedExternalDomains`. |
 | **self-hosted media** | Standard iframe and audio elements in article text and editor previews. | Set `markdownIt.uttori.selfHostedMediaOrigin` to the public HTTP(S) origin. |
+| **div blocks** | Wrap Markdown in a theme-defined container. | List the permitted class names in `markdownIt.uttori.allowedDivClasses`. |
 | **uttori-inline** | Link/image post-processing: lazy loading, external `rel`/`target`, `baseUrl` prefixing, `color:#hex` pseudo-links. | Driven by the `uttori` options below. |
 | **mermaid** | Escaped diagram source ready for Mermaid on the host page. | Use a fenced `mermaid` block; disable with `markdownIt.uttori.mermaid: false`. |
 | **line-breaker** | Converts literal `<br>` in inline content to hard breaks. | Automatic. |
+
+### Div blocks
+
+Set `markdownIt.uttori.allowedDivClasses` to an array such as `['note', 'wide']`. Each name can contain ASCII letters, digits, underscores and hyphens. With raw HTML disabled, authors can then wrap Markdown in a div using one or more of those names.
+
+```markdown
+<div class="note wide">
+**Note** with a [link](/details).
+
+<div class="note">![A detail](/uploads/detail.png)</div>
+</div>
+```
+
+Put the tags on their own lines or put a complete wrapper with inline Markdown on one line. Only a quoted `class` attribute is accepted. Unknown classes, extra attributes, unmatched tags and code examples stay escaped. The theme controls the layout. Omit the option or pass `[]` to keep divs disabled. With `html: true`, the native HTML parser still handles tags without this restriction.
 
 ### Self-hosted iframe and audio tags
 
@@ -83,6 +98,7 @@ const config = {
 | `markdownIt.linkify` | `false` | Auto-link bare URLs. |
 | `markdownIt.breaks` | `false` | Turn single newlines into `<br>`. |
 | `markdownIt.uttori.baseUrl` | `''` | Prefix prepended to relative link hrefs (handy when mounted under a sub-path). |
+| `markdownIt.uttori.allowedDivClasses` | disabled | Permit div blocks with only the listed class names while raw HTML is off. |
 | `markdownIt.uttori.allowedExternalDomains` | `[]` | Hosts that get `rel="external noopener noreferrer"` instead of `nofollow`. |
 | `markdownIt.uttori.openNewWindow` | `true` | Add `target="_blank"` to external links. |
 | `markdownIt.uttori.mermaid` | `true` | Render Mermaid fences as `pre.mermaid`; `false` uses the normal code renderer. |
